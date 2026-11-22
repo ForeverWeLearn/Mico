@@ -5,33 +5,47 @@
 
 
 // Typography
-#let font-text = "JetBrains Mono"
-#let font-icon = "Material Symbols Outlined"
+#let font = (
+  text: "JetBrains Mono",
+  icon: "Material Symbols Outlined",
+)
 
-#let weight-normal = 600
-#let weight-bold = 900
+#let weight = (
+  normal: 600,
+  bold: 900,
+)
 
-#let text-sm = 12pt * PX
-#let text-md = 16pt * PX
-#let text-lg = 24pt * PX
+#let font-size = (
+  sm: 12pt * PX,
+  md: 16pt * PX,
+  lg: 24pt * PX,
+)
 
-#let leading-sm = 1.333em
-#let leading-md = 1.0em
-#let leading-lg = 0.5em
+#let leading = (
+  sm: 1.333em,
+  md: 1.0em,
+  lg: 0.5em,
+)
 
 
 // Palette
-#let color-bg = oklch(16%, 0, 0deg)
-#let color-fg = oklch(95%, 0, 0deg)
-#let color-muted = oklch(62%, 0, 0deg)
-#let color-stroke = oklch(32%, 0, 0deg)
-
+#let color = (
+  bg: oklch(16%, 0, 0deg),
+  fg: oklch(95%, 0, 0deg),
+  muted: oklch(62%, 0, 0deg),
+  stroke: oklch(32%, 0, 0deg),
+)
 
 // Measurement
-#let unit-x = 16pt * PX
-#let unit-y = 48pt * PX
+#let unit = (
+  x: 16pt * PX,
+  y: 48pt * PX,
+)
 
-#let corner-radius = 6pt * PX
+#let radius = (
+  base: 0.125 * unit.y,
+  button: 0.5 * unit.y,
+)
 
 #let stroke-width = 1.5pt * PX
 
@@ -67,35 +81,35 @@
 // Document Template
 #let template(doc) = {
   set page(
-    width: unit-x * 88,
+    width: unit.x * 88,
     height: auto,
-    margin: (x: unit-x * 8, y: unit-y * 2),
-    fill: color-bg,
+    margin: (x: unit.x * 8, y: unit.y * 2),
+    fill: color.bg,
   )
   set text(
-    font: font-text,
-    size: text-md,
-    weight: weight-normal,
-    fill: color-fg,
+    font: font.text,
+    size: font-size.md,
+    weight: weight.normal,
+    fill: color.fg,
   )
-  show strong: set text(weight: weight-bold)
-  set strike(stroke: stroke-width, extent: unit-x / 4)
-  set par(leading: leading-md, spacing: leading-md * 3)
+  show strong: set text(weight: weight.bold)
+  set strike(stroke: stroke-width, extent: unit.x / 4)
+  set par(leading: leading.md, spacing: leading.md * 3)
   show table: it => block(
     breakable: false,
-    radius: corner-radius,
-    stroke: stroke-width + color-stroke,
+    radius: radius.base,
+    stroke: stroke-width + color.stroke,
     clip: true,
     it,
   )
-  show table.cell.where(y: 0): set text(fill: color-bg, weight: weight-bold)
+  show table.cell.where(y: 0): set text(fill: color.bg, weight: weight.bold)
   set table(
-    stroke: (x, y) => if y == 0 { 1pt + color-fg } else if y == 1 { (top: 1pt + color-fg) } else {
+    stroke: (x, y) => if y == 0 { 1pt + color.fg } else if y == 1 { (top: 1pt + color.fg) } else {
       transparent
     },
-    fill: (x, y) => if y == 0 { color-fg } else { color-bg },
+    fill: (x, y) => if y == 0 { color.fg } else { color.bg },
     align: (x, y) => left + horizon,
-    inset: unit-x,
+    inset: unit.x,
   )
   doc
 }
@@ -103,35 +117,41 @@
 
 // Primitive Components
 #let small(doc) = {
-  set text(size: text-sm)
-  set par(leading: leading-sm, spacing: leading-sm * 3)
+  set text(size: font-size.sm)
+  set par(leading: leading.sm, spacing: leading.sm * 3)
   doc
 }
 
 #let large(doc) = {
-  set text(size: text-lg)
-  set par(leading: leading-lg, spacing: leading-lg * 2)
-  set underline(offset: 8pt * PX, stroke: 4pt * PX + color-fg)
+  set text(size: font-size.lg)
+  set par(leading: leading.lg, spacing: leading.lg * 2)
+  set underline(offset: 8pt * PX, stroke: 4pt * PX + color.fg)
   doc
 }
 
 #let muted(doc) = {
-  set text(fill: color-muted)
+  set text(fill: color.muted)
   doc
 }
 
-#let icon(name, fill: color-fg) = box(
-  width: unit-x,
-  height: unit-x,
-  scale(x: icon-scale, y: icon-scale)[#text(name, font: font-icon, fill: fill)],
+#let icon(name, fill: color.fg) = box(
+  width: unit.x,
+  height: unit.x,
+  scale(x: icon-scale, y: icon-scale)[#text(name, font: font.icon, fill: fill)],
 )
 
 #let color-node(c) = box(
-  width: unit-x,
-  height: unit-x,
+  width: unit.x,
+  height: unit.x,
   fill: c,
-  radius: unit-x,
-  stroke: stroke-width + color-fg,
+  radius: unit.x,
+  stroke: stroke-width + color.fg,
+)
+
+#let unit-block(size) = block(
+  width: size,
+  height: size,
+  fill: color.fg,
 )
 
 #let inherit(sth) = sym.arrow.r.curve + " " + sth
@@ -142,31 +162,31 @@
   doc,
 ) = block(
   width: width,
-  inset: unit-x,
-  radius: corner-radius,
-  stroke: (thickness: stroke-width, paint: if dash == none { transparent } else { color-stroke }, dash: dash),
-  spacing: unit-x,
+  inset: unit.x,
+  radius: radius.base,
+  stroke: (thickness: stroke-width, paint: if dash == none { transparent } else { color.stroke }, dash: dash),
+  spacing: unit.x,
   doc,
 )
 
 
 // Components
 #let button(icon-name: "", name: "Button", muted: false, hover: false, active: false, width: auto) = {
-  let bg = if active { color-fg } else { color-bg }
-  let fg = if active { color-bg } else if muted { color-muted } else { color-fg }
+  let bg = if active { color.fg } else if hover { color.stroke } else { color.bg }
+  let fg = if active { color.bg } else if muted { color.muted } else { color.fg }
   let has-icon = icon-name != ""
   let has-name = name != ""
 
   block(
     width: width,
-    height: unit-y,
-    radius: corner-radius,
+    height: unit.y,
+    radius: radius.base,
     fill: bg,
-    stroke: if active { stroke-width + color-fg } else if hover { stroke-width + color-stroke } else { none },
-    inset: unit-x,
+    stroke: if active { stroke-width + color.fg } else if hover { stroke-width + color.stroke } else { none },
+    inset: unit.x,
     align(center, stack(
       dir: ltr,
-      spacing: if has-icon and has-name { unit-x } else { 0pt },
+      spacing: if has-icon and has-name { unit.x } else { 0pt },
       if has-icon { align(horizon + center, icon(icon-name, fill: fg)) },
       if has-name { align(horizon, text(name, fill: fg)) },
     )),
@@ -178,8 +198,8 @@
   dash: none,
   stack(
     dir: ttb,
-    spacing: unit-x,
-    align(center, block(inset: unit-y, large(title-text))),
+    spacing: unit.x,
+    align(center, block(inset: unit.y, large(title-text))),
     components.map(element => container(width: 100%, element)).join(),
   ),
 )
@@ -191,3 +211,19 @@
   to-rgb(c),
   to-oklch(c),
 )
+
+#let grid-template(rows, cols) = {
+  block(
+    stroke: stroke-width + color.stroke,
+    grid(
+      columns: cols,
+      ..for cell in range(rows * cols) {
+        (
+          block(width: unit.x, height: unit.y, fill: if calc.odd(calc.rem(cell, cols) + calc.div-euclid(cell, cols)) {
+            color.fg
+          }),
+        )
+      },
+    ),
+  )
+}

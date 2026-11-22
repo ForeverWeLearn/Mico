@@ -11,12 +11,12 @@
   columns: (auto, auto, auto),
   align: (left, center, center),
   table.header([*Font*]),
-  "font-text", font-text, pangram,
-  "font-icon",
-  font-icon,
+  "text", font.text, pangram,
+  "icon",
+  font.icon,
   stack(
     dir: ltr,
-    spacing: unit-x,
+    spacing: unit.x,
     icon("interests"),
     icon("favorite"),
     icon("imagesmode"),
@@ -37,50 +37,45 @@
   columns: (token-col-width, value-col-width, auto),
   align: (left, center, center),
   table.header([*Weight*]),
-  "weight-normal", str(weight-normal), pangram,
-  "weight-bold", str(weight-bold), strong(pangram),
+  "normal", str(weight.normal), pangram,
+  "bold", str(weight.bold), strong(pangram),
 )
 
 #stack(
   dir: ltr,
-  spacing: unit-x,
+  spacing: unit.x,
   table(
-    columns: (token-col-width, value-col-width, value-col-width, unit-x * 16),
+    columns: (token-col-width, value-col-width, value-col-width, unit.x * 16),
     align: (horizon, center + horizon, center + horizon, center),
-    table.header([*Text*]),
-    "text-sm", pt-to-px(text-sm), repr(leading-sm), small(lorem(8)),
-    "text-md", pt-to-px(text-md), repr(leading-md), lorem(6),
-    "text-lg", pt-to-px(text-lg), repr(leading-lg), large(lorem(5)),
+    table.header([*Size*]),
+    "sm", pt-to-px(font-size.sm), repr(leading.sm), small(lorem(8)),
+    "md", pt-to-px(font-size.md), repr(leading.md), lorem(6),
+    "lg", pt-to-px(font-size.lg), repr(leading.lg), large(lorem(5)),
   ),
 )
 
-#v(unit-y)
-
-#pagebreak()
+#v(unit.y)
 
 #large([*Palette*])
 
 #table(
-  columns: (2 * unit-x, auto, auto, auto, auto),
+  columns: (2 * unit.x, auto, auto, auto, auto),
   table.header("Color"),
-  color-row("color-bg", color-bg),
-  color-row("color-fg", color-fg),
-  color-row("color-muted", color-muted),
-  color-row("color-stroke", color-stroke),
+  color-row("bg", color.bg),
+  color-row("fg", color.fg),
+  color-row("muted", color.muted),
+  color-row("stroke", color.stroke),
 )
 
-#v(unit-y)
-
-#pagebreak()
+#v(unit.y)
 
 #large([*Measurement*])
 
 #table(
-  columns: (token-col-width, value-col-width),
-  align: (left, right),
+  columns: (token-col-width, value-col-width, value-col-width, auto),
   table.header("Unit"),
-  "unit-x", pt-to-px(unit-x),
-  "unit-y", pt-to-px(unit-y),
+  "x", pt-to-px(unit.x), unit-block(unit.x), table.cell(rowspan: 2, grid-template(2, 6)),
+  "y", pt-to-px(unit.y), unit-block(unit.y),
 )
 
 #table(
@@ -94,19 +89,19 @@
   columns: (token-col-width, value-col-width),
   align: (auto, right),
   table.header("Radius"),
-  "corner-radius", pt-to-px(corner-radius),
+  "base", pt-to-px(radius.base),
 )
 
-#v(unit-y)
+#v(unit.y)
 
 #pagebreak()
 
 #align(center)[
   #stack(
     dir: ltr,
-    spacing: unit-y,
+    spacing: unit.y,
     component-card(
-      width: 21 * unit-x,
+      width: 21 * unit.x,
       title-text: strong("Text"),
       components: (
         large(strong("Monospace")),
@@ -122,12 +117,12 @@
       ),
     ),
     component-card(
-      width: 19 * unit-x,
+      width: 19 * unit.x,
       title-text: strong("Button"),
       components: (
         align(center, stack(
           dir: ltr,
-          spacing: unit-x,
+          spacing: unit.x,
           button(icon-name: "search", name: "", muted: true),
           button(icon-name: "search", name: ""),
           button(icon-name: "search", name: "", hover: true),
@@ -135,13 +130,13 @@
         )),
         grid(
           columns: (1fr, 1fr),
-          gutter: unit-x,
+          gutter: unit.x,
           button(width: 100%, muted: true), button(width: 100%),
           button(width: 100%, hover: true), button(width: 100%, active: true),
         ),
         stack(
           dir: ttb,
-          spacing: unit-x,
+          spacing: unit.x,
           button(icon-name: "search", width: 100%, muted: true),
           button(icon-name: "search", width: 100%),
           button(icon-name: "search", width: 100%, hover: true),
@@ -152,5 +147,5 @@
   )
 ]
 
-#v(unit-y)
+#v(unit.y)
 

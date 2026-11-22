@@ -1,6 +1,5 @@
 // Constants
 #let PX = 0.75
-#let transparent = oklch(0%, 0, 0deg, 0%)
 #let pangram = "The quick brown fox jumps over the lazy dog"
 
 
@@ -30,10 +29,12 @@
 
 // Palette
 #let color = (
+  transparent: oklch(0%, 0, 0deg, 0%),
   bg: oklch(16%, 0, 0deg),
   fg: oklch(95%, 0, 0deg),
-  muted: oklch(62%, 0, 0deg),
   stroke: oklch(32%, 0, 0deg),
+  fg-muted: oklch(62%, 0, 0deg),
+  bg-subtle: oklch(28%, 0, 0deg),
 )
 
 // Measurement
@@ -47,9 +48,13 @@
   button: 0.5 * unit.y,
 )
 
-#let stroke-width = 1.5pt * PX
+#let thickness = (
+  stroke: 1.5pt * PX,
+)
 
-#let icon-scale = 125%;
+#let ratio = (
+  icon: 125%,
+)
 
 
 // Utils
@@ -78,6 +83,10 @@
 }
 
 
+// Derived
+#let default-stroke = thickness.stroke + color.stroke;
+
+
 // Document Template
 #let template(doc) = {
   set page(
@@ -93,19 +102,19 @@
     fill: color.fg,
   )
   show strong: set text(weight: weight.bold)
-  set strike(stroke: stroke-width, extent: unit.x / 4)
+  set strike(stroke: thickness.stroke, extent: unit.x / 4)
   set par(leading: leading.md, spacing: leading.md * 3)
   show table: it => block(
     breakable: false,
     radius: radius.base,
-    stroke: stroke-width + color.stroke,
+    stroke: default-stroke,
     clip: true,
     it,
   )
   show table.cell.where(y: 0): set text(fill: color.bg, weight: weight.bold)
   set table(
     stroke: (x, y) => if y == 0 { 1pt + color.fg } else if y == 1 { (top: 1pt + color.fg) } else {
-      transparent
+      color.transparent
     },
     fill: (x, y) => if y == 0 { color.fg } else { color.bg },
     align: (x, y) => left + horizon,
@@ -130,14 +139,14 @@
 }
 
 #let muted(doc) = {
-  set text(fill: color.muted)
+  set text(fill: color.fg-muted)
   doc
 }
 
 #let icon(name, fill: color.fg) = box(
   width: unit.x,
   height: unit.x,
-  scale(x: icon-scale, y: icon-scale)[#text(name, font: font.icon, fill: fill)],
+  scale(x: ratio.icon, y: ratio.icon)[#text(name, font: font.icon, fill: fill)],
 )
 
 #let color-node(c) = box(
@@ -145,7 +154,7 @@
   height: unit.x,
   fill: c,
   radius: unit.x,
-  stroke: stroke-width + color.fg,
+  stroke: thickness.stroke + color.fg,
 )
 
 #let unit-block(size) = block(
@@ -164,16 +173,16 @@
   width: width,
   inset: unit.x,
   radius: radius.base,
-  stroke: (thickness: stroke-width, paint: if dash == none { transparent } else { color.stroke }, dash: dash),
+  stroke: (thickness: thickness.stroke, paint: if dash == none { color.transparent } else { color.stroke }, dash: dash),
   spacing: unit.x,
   doc,
 )
 
 
 // Components
-#let button(icon-name: "", name: "Button", muted: false, hover: false, active: false, width: auto) = {
-  let bg = if active { color.fg } else if hover { color.stroke } else { color.bg }
-  let fg = if active { color.bg } else if muted { color.muted } else { color.fg }
+#let button(icon-name: "", name: "Button", muted: false, hover: false, focus: false, width: auto) = {
+  let bg = if focus { color.fg } else if hover { color.stroke } else { color.bg }
+  let fg = if focus { color.bg } else if muted { color.fg-muted } else { color.fg }
   let has-icon = icon-name != ""
   let has-name = name != ""
 
@@ -182,13 +191,31 @@
     height: unit.y,
     radius: radius.base,
     fill: bg,
-    stroke: if active { stroke-width + color.fg } else if hover { stroke-width + color.stroke } else { none },
+    stroke: if focus { thickness.stroke + color.fg } else if hover { default-stroke } else { none },
     inset: unit.x,
     align(center, stack(
       dir: ltr,
       spacing: if has-icon and has-name { unit.x } else { 0pt },
       if has-icon { align(horizon + center, icon(icon-name, fill: fg)) },
       if has-name { align(horizon, text(name, fill: fg)) },
+    )),
+  )
+}
+
+#let toggle(on: false, muted: false, focus: false) = {
+  let padding = 0.125 * unit.x
+
+  block(
+    width: 2 * unit.x,
+    height: unit.x + 2 * padding,
+    fill: if focus { color.fg } else { color.bg-subtle },
+    radius: radius.base,
+    inset: padding,
+    align(if on { right } else { left } + horizon, block(
+      width: unit.x,
+      height: unit.x,
+      fill: if muted { color.fg-muted } else if focus { color.bg-subtle } else { color.fg },
+      radius: radius.base - padding,
     )),
   )
 }
@@ -214,7 +241,7 @@
 
 #let grid-template(rows, cols) = {
   block(
-    stroke: stroke-width + color.stroke,
+    stroke: default-stroke,
     grid(
       columns: cols,
       ..for cell in range(rows * cols) {

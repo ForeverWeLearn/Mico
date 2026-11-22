@@ -63,7 +63,7 @@
   table.header("Color"),
   color-row("bg", color.bg),
   color-row("fg", color.fg),
-  color-row("muted", color.muted),
+  color-row("muted", color.fg-muted),
   color-row("stroke", color.stroke),
 )
 
@@ -82,7 +82,7 @@
   columns: (token-col-width, value-col-width),
   align: (left, right),
   table.header("Width"),
-  "stroke-width", pt-to-px(stroke-width),
+  "thickness.stroke", pt-to-px(thickness.stroke),
 )
 
 #table(
@@ -126,22 +126,36 @@
           button(icon-name: "search", name: "", muted: true),
           button(icon-name: "search", name: ""),
           button(icon-name: "search", name: "", hover: true),
-          button(icon-name: "search", name: "", active: true),
+          button(icon-name: "search", name: "", focus: true),
         )),
         grid(
           columns: (1fr, 1fr),
           gutter: unit.x,
-          button(width: 100%, muted: true), button(width: 100%),
-          button(width: 100%, hover: true), button(width: 100%, active: true),
+          button(name: "Muted", width: 100%, muted: true), button(name: "Normal", width: 100%),
+          button(name: "Hover", width: 100%, hover: true), button(name: "Focus", width: 100%, focus: true),
         ),
         stack(
           dir: ttb,
           spacing: unit.x,
-          button(icon-name: "search", width: 100%, muted: true),
-          button(icon-name: "search", width: 100%),
-          button(icon-name: "search", width: 100%, hover: true),
-          button(icon-name: "search", active: true, width: 100%),
+          button(icon-name: "search", name: "Muted", width: 100%, muted: true),
+          button(icon-name: "search", name: "Normal", width: 100%),
+          button(icon-name: "search", name: "Hover", width: 100%, hover: true),
+          button(icon-name: "search", name: "Focus", focus: true, width: 100%),
         ),
+      ),
+    ),
+    component-card(
+      width: 6 * unit.x,
+      title-text: strong("Toggle"),
+      components: (
+        align(center, stack(
+          dir: ttb,
+          spacing: unit.x,
+          toggle(muted: true),
+          toggle(),
+          toggle(on: true),
+          toggle(on: true, focus: true),
+        )),
       ),
     ),
   )

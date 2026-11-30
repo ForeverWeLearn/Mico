@@ -20,80 +20,86 @@
   ),
 );
 
+#let primary-colors(primary: PALETTES.default.white) = (
+  background: PALETTES.default.black.mix((primary, 5%)),
+  surface: PALETTES.default.black.mix((primary, 15%)),
+  subtext: PALETTES.default.silver.mix((primary, 30%)),
+  text: PALETTES.default.white.mix((primary, 15%)),
+  stroke: primary.transparentize(85%),
+  table-header: primary,
+  button: primary,
+  slider: primary,
+  toggle: primary,
+)
+
+#let MICO = (
+  name: "Mico",
+  unit: (
+    block: 48pt,
+    spacing: 16pt,
+    radius: 8pt,
+    stroke: 1.5pt,
+  ),
+  scale: (
+    icon: 125%,
+    cursor: 100%,
+  ),
+  font: (
+    text: "JetBrains Mono",
+    icon: "Material Symbols Outlined",
+  ),
+  weight: (
+    base: 600,
+    bold: 900,
+  ),
+  text: (
+    body: 14pt,
+    heading: 28pt,
+  ),
+  leading: (
+    body: 1.0em,
+    heading: 0.5em,
+  ),
+  palette: PALETTES.default,
+  color: (
+    background: PALETTES.default.black,
+    surface: PALETTES.default.obsidian,
+    subtext: PALETTES.default.silver,
+    text: PALETTES.default.white,
+    stroke: PALETTES.default.carbon,
+    table-header: PALETTES.default.white,
+    button: PALETTES.default.white,
+    slider: PALETTES.default.white,
+    toggle: PALETTES.default.white,
+  ),
+)
+
 #let STYLES = (
-  default: (
-    unit: (
-      block: 48pt,
-      spacing: 16pt,
-      radius: 8pt,
-      stroke: 1.5pt,
-    ),
-    scale: (
-      icon: 125%,
-      cursor: 100%,
-    ),
-    font: (
-      text: "JetBrains Mono",
-      icon: "Material Symbols Outlined",
-    ),
-    weight: (
-      base: 600,
-      bold: 900,
-    ),
-    text: (
-      body: 14pt,
-      heading: 28pt,
-    ),
-    leading: (
-      body: 1.0em,
-      heading: 0.5em,
-    ),
+  mico: MICO,
+  solid-white: (
+    ..MICO,
+    name: "Mico Mono",
     color: (
-      background: PALETTES.default.black,
-      surface: PALETTES.default.obsidian,
-      subtext: PALETTES.default.silver,
-      text: PALETTES.default.white,
-      stroke: PALETTES.default.carbon,
-      button: PALETTES.default.flame,
-      slider: PALETTES.default.violet,
-      toggle: PALETTES.default.lime,
+      background: black,
+      ..primary-colors(primary: PALETTES.default.white),
+    ),
+  ),
+  default-violet: (
+    ..MICO,
+    name: "Mico Violet",
+    color: (
+      background: black,
+      ..primary-colors(primary: PALETTES.default.violet),
+    ),
+  ),
+  default-lime: (
+    ..MICO,
+    name: "Mico Lime",
+    color: (
+      background: black,
+      ..primary-colors(primary: PALETTES.default.lime),
     ),
   ),
 )
 
-#let styled(s: STYLES.default, doc) = {
-  set page(
-    width: s.text.body * 100,
-    height: auto,
-    margin: (x: s.text.body * 8, y: s.text.body * 8),
-    fill: s.color.background,
-  )
-
-  set text(
-    font: s.font.text,
-    size: s.text.body,
-    weight: s.weight.base,
-    fill: s.color.text,
-  )
-  show strong: set text(weight: s.weight.bold)
-  set strike(stroke: s.unit.stroke, extent: s.unit.spacing / 4)
-
-  set par(leading: s.leading.body, spacing: s.leading.body * 3)
-
-  set table(
-    stroke: (x, y) => if y == 0 { 1pt + s.color.text } else if y == 1 { (top: 1pt + s.color.text) },
-    fill: (x, y) => if y == 0 { s.color.text } else { s.color.background },
-    align: (x, y) => center + horizon,
-    inset: s.unit.spacing,
-  )
-  show table: it => block(
-    breakable: false,
-    radius: s.unit.radius,
-    stroke: s.unit.stroke + s.color.stroke,
-    clip: true,
-    it,
-  )
-  show table.cell.where(y: 0): set text(fill: s.color.background, weight: s.weight.bold)
-
-  doc
-}
+#let current-style = state("style", STYLES.mico)

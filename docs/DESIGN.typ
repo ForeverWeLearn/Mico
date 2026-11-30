@@ -1,5 +1,7 @@
 #import "lib/view/style-showcase.typ": style-showcase
-#import "lib/styles.typ": STYLES
+#import "lib/styles.typ": STYLES, current-style
 
-#style-showcase(s: STYLES.default)
-
+#for (key, style) in STYLES {
+  current-style.update(style)
+  style-showcase()
+}

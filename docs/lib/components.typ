@@ -1,127 +1,123 @@
+#import "styles.typ": STYLES
+#import "consts.typ": PX
 #import "utils.typ": *
-#import "const.typ": PX
-#import "theme.typ": default-theme
 
 
-#let small(t: default-theme, doc) = {
-  set text(size: t.font.size.sm)
-  set par(leading: t.leading.sm, spacing: t.leading.sm * 3)
+#let large(s: STYLES.default, doc) = {
+  set text(size: s.text.heading, weight: s.weight.bold)
+  set par(leading: s.leading.heading, spacing: s.leading.heading * 2)
+  set underline(offset: s.text.heading * 0.25, stroke: s.unit.stroke * 2 + s.color.text)
   doc
 }
 
-#let large(t: default-theme, doc) = {
-  set text(size: t.font.size.lg)
-  set par(leading: t.leading.lg, spacing: t.leading.lg * 2)
-  set underline(offset: 8pt * PX, stroke: 4pt * PX + t.color.fg)
+#let subtext(s: STYLES.default, doc) = {
+  set text(fill: s.color.subtext)
   doc
 }
 
-#let muted(t: default-theme, doc) = {
-  set text(fill: t.color.fg-2)
-  doc
-}
-
-#let icon(t: default-theme, fill: default-theme.color.fg, name) = box(
-  width: t.unit.x,
-  height: t.unit.x,
-  scale(x: t.ratio.icon, y: t.ratio.icon)[#text(name, font: t.font.family.icon, fill: fill)],
+#let icon(name, s: STYLES.default, fill: STYLES.default.color.text) = box(
+  width: s.text.body,
+  height: s.text.body,
+  scale(x: s.scale.icon, y: s.scale.icon)[#text(name, font: s.font.icon, fill: fill)],
 )
 
-#let color-node(t: default-theme, c) = box(
-  width: t.unit.x,
-  height: t.unit.x,
+#let color-node(s: STYLES.default, c) = box(
+  width: s.unit.block * 0.5,
+  height: s.unit.block * 0.5,
   fill: c,
-  radius: t.unit.x,
-  stroke: t.thickness.stroke + t.color.fg,
+  radius: s.unit.radius * 0.75,
+  stroke: s.unit.stroke + s.color.text,
 )
 
-#let unit-block(t: default-theme, size) = block(
+#let unit-block(s: STYLES.default, size) = block(
   width: size,
   height: size,
-  fill: t.color.fg,
+  fill: s.color.text,
 )
 
 #let inherit(sth) = sym.arrow.r.curve + " " + sth
 
 #let container(
-  t: default-theme,
+  s: STYLES.default,
   width: auto,
   dash: "solid",
   doc,
 ) = block(
   width: width,
-  inset: t.unit.x,
-  spacing: t.unit.x,
-  radius: t.radius.base,
-  stroke: (thickness: t.thickness.stroke, paint: if dash != "" { t.color.stroke }, dash: dash),
+  inset: s.unit.spacing,
+  spacing: s.unit.spacing,
+  radius: s.unit.radius,
+  stroke: (thickness: s.unit.stroke, paint: if dash != "" { s.color.stroke }, dash: dash),
   doc,
 )
 
-#let button(t: default-theme, icon-name: "", name: "Button", muted: false, hover: false, focus: false, width: auto) = {
-  let bg = if focus { t.color.fg } else if hover { t.color.bg-1 } else { t.color.bg }
-  let fg = if focus { t.color.bg } else if muted { t.color.fg-2 } else { t.color.fg }
+#let button(s: STYLES.default, icon-name: "", name: "Button", focus: false, width: auto) = {
+  let background = if focus { s.color.button } else { s.color.background }
+  let foreground = if focus { s.color.background } else { s.color.text }
   let has-icon = icon-name != ""
   let has-name = name != ""
 
   block(
     width: width,
-    height: t.unit.y,
-    radius: t.radius.button,
-    fill: bg,
-    inset: t.unit.x,
+    radius: s.unit.radius,
+    fill: background,
+    inset: s.unit.spacing,
     align(center, stack(
       dir: ltr,
-      spacing: if has-icon and has-name { t.unit.x } else { 0pt },
-      if has-icon { align(horizon + center, icon(icon-name, t: t, fill: fg)) },
-      if has-name { align(horizon, text(name, fill: fg)) },
+      spacing: if has-icon and has-name { s.unit.spacing } else { 0pt },
+      if has-icon { align(horizon + center, icon(icon-name, s: s, fill: foreground)) },
+      if has-name { align(horizon, text(name, fill: foreground, weight: s.weight.base + if focus { 100 })) },
     )),
   )
 }
 
-#let toggle(t: default-theme, on: false, muted: false, focus: false) = {
-  let padding = 0.125 * t.unit.x
+#let toggle(s: STYLES.default, on: false) = {
+  let node_sz = s.unit.block * 0.3
+  let p = s.unit.block * 0.1
+  let w = node_sz * 2 + p * 2;
+  let h = node_sz + p * 2;
 
   block(
-    width: 2 * t.unit.x,
-    height: t.unit.x + 2 * padding,
-    fill: if focus { t.color.fg } else if on { t.color.fg.darken(50%) } else { t.color.bg-1 },
-    radius: t.radius.toggle,
-    inset: padding,
+    width: w,
+    height: h,
+    fill: if on { s.color.toggle } else { s.color.surface },
+    radius: s.unit.radius * 0.75,
+    inset: p,
     align(if on { right } else { left } + horizon, block(
-      width: t.unit.x,
-      height: t.unit.x,
-      fill: if muted { t.color.fg-2 } else if focus { t.color.bg-2 } else { t.color.fg },
-      radius: t.radius.toggle - padding,
+      width: node_sz,
+      height: node_sz,
+      fill: if on { s.color.text } else { s.color.text.transparentize(50%) },
+      radius: s.unit.radius * 0.5,
     )),
   )
 }
 
-#let slider(t: default-theme, value: 50%, focus: false) = {
-  let padding = 0.125 * t.unit.x
-  let thickness = t.unit.x * if focus { 1 } else { 0.4 }
+#let slider(s: STYLES.default, value: 50%) = {
+  let node_h = s.unit.block * 0.3
+  let p = s.unit.block * 0.1
 
   block(
     width: 100%,
-    height: thickness + 2 * padding,
-    radius: t.radius.toggle,
-    fill: t.color.bg-1,
-    inset: padding,
+    height: node_h + p * 2,
+    radius: s.unit.radius * 0.75,
+    fill: s.color.surface,
+    inset: p,
     align(left + horizon, block(
       width: value,
-      height: thickness,
-      fill: t.color.fg,
-      radius: t.radius.toggle - padding,
+      height: node_h,
+      fill: s.color.slider,
+      radius: s.unit.radius * 0.5,
     )),
   )
 }
 
-#let component-card(t: default-theme, width: auto, title-text: str, components: array) = container(
+#let component-card(s: STYLES.default, width: auto, title-text: str, components: array) = container(
   width: width,
   dash: none,
   stack(
     dir: ttb,
-    spacing: t.unit.x,
-    align(center, block(inset: t.unit.y, large(title-text))),
+    spacing: s.unit.spacing,
+    align(center, block(inset: s.unit.spacing, large(title-text))),
     components.map(element => container(width: 100%, element)).join(),
   ),
 )
@@ -134,14 +130,14 @@
   to-oklch(c),
 )
 
-#let grid-template(t: default-theme, rows, cols) = grid(
+#let grid-template(s: STYLES.default, rows, cols) = grid(
   columns: cols,
   ..for cell in range(rows * cols) {
     (
-      block(width: t.unit.x, height: t.unit.y, fill: if calc.odd(
+      block(width: s.unit.spacing, height: s.unit.spacing, fill: if calc.odd(
         calc.rem(cell, cols) + calc.div-euclid(cell, cols),
       ) {
-        t.color.fg
+        s.color.text
       }),
     )
   },

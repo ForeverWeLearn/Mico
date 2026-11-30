@@ -1,5 +1,5 @@
-#import "lib/theme-showcase.typ": theme-showcase
-#import "lib/theme.typ": default-theme
+#import "lib/view/style-showcase.typ": style-showcase
+#import "lib/styles.typ": STYLES
 
-#theme-showcase(default-theme)
+#style-showcase(s: STYLES.default)
 

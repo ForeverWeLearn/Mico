@@ -1,4 +1,4 @@
-#import "const.typ": PX
+#import "consts.typ": PX
 
 
 #let to-rgb(c) = {

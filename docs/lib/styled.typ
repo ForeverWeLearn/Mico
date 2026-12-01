@@ -1,44 +1,55 @@
-#import "styles.typ": STYLES, current-style
+#import "appearance.typ": STYLE, current-style, current-theme, inspect-mode
 #import "components.typ": *
 
 
-#let styled(doc) = {
-  let s = current-style.get()
+#let styled(doc) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
+  let insp = inspect-mode.get()
 
   set page(
-    width: s.text.body * 100,
+    width: style.unit.block * 30,
     height: auto,
-    margin: (x: s.text.body * 8, y: s.text.body * 8),
-    fill: s.color.background,
+    margin: (x: style.unit.block * 3, y: style.unit.block * 3),
+    fill: theme.color.background,
+    background: if insp {
+      grid(
+        columns: (style.unit.block,) * 30,
+        rows: (style.unit.block,) * 60,
+        stroke: 0.5pt + theme.color.text.transparentize(95%),
+      )
+    },
   )
 
   set text(
-    font: s.font.text,
-    size: s.text.body,
-    weight: s.weight.base,
-    fill: s.color.text,
+    font: style.font.text,
+    size: style.text.body,
+    weight: style.weight.base,
+    fill: theme.color.text,
   )
-  show strong: set text(weight: s.weight.bold)
-  set strike(stroke: s.unit.stroke, extent: s.unit.spacing / 4)
+  show strong: set text(weight: style.weight.bold)
+  set strike(stroke: style.unit.stroke, extent: style.unit.spacing / 4)
+  set highlight(radius: style.unit.radius * 0.5, extent: style.unit.spacing * 0.2)
 
-  set par(leading: s.leading.body, spacing: s.leading.body * 3)
+  set par(leading: style.leading.body, spacing: style.leading.body * style.paragraph-spacing-multiple)
 
   set table(
-    stroke: (x, y) => if y == 0 { 1pt + s.color.table-header } else if y == 1 { (top: 1pt + s.color.table-header) },
-    fill: (x, y) => if y == 0 { s.color.table-header } else { s.color.background },
+    rows: (style.unit.block, auto),
+    stroke: (x, y) => if y == 0 { 1pt + theme.color.table-header } else if y == 1 {
+      (top: 1pt + theme.color.table-header)
+    },
+    fill: (x, y) => if y == 0 { theme.color.table-header } else { theme.color.background },
     align: (x, y) => center + horizon,
-    inset: s.unit.spacing,
+    inset: style.unit.spacing,
   )
   show table: it => block(
     breakable: false,
-    radius: s.unit.radius,
-    stroke: s.unit.stroke + s.color.stroke,
+    radius: style.unit.radius,
+    stroke: style.unit.stroke + theme.color.stroke,
     clip: true,
     it,
   )
-  show table.cell.where(y: 0): set text(fill: s.color.background, weight: s.weight.bold)
-
-  // show container: it => container(style: s)
+  show table.cell.where(y: 0): set text(fill: theme.color.background, weight: style.weight.bold)
 
   doc
 }

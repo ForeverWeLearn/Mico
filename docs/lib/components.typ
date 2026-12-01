@@ -1,156 +1,244 @@
-#import "styles.typ": STYLES, current-style
+#import "appearance.typ": STYLE, current-style, current-theme, inspect-mode
 #import "consts.typ": PX
 #import "utils.typ": *
 
 
 #let large(doc) = context {
-  let s = current-style.get()
+  let style = current-style.get()
+  let theme = current-theme.get()
 
-  set text(size: s.text.heading, weight: s.weight.bold)
-  set par(leading: s.leading.heading, spacing: s.leading.heading * 2)
-  set underline(offset: s.text.heading * 0.25, stroke: s.unit.stroke * 2 + s.color.text)
+  set text(size: style.text.heading, weight: style.weight.bold)
+  set par(leading: style.leading.heading, spacing: style.leading.heading * 2)
+  set underline(offset: style.text.heading * 0.25, stroke: style.unit.stroke * 2 + theme.color.text)
   doc
 }
 
 #let subtext(doc) = context {
-  let s = current-style.get()
-  set text(fill: s.color.subtext)
+  let theme = current-theme.get()
+  set text(fill: theme.color.subtext)
   doc
 }
 
-#let icon(name, invert: false) = context {
-  let s = current-style.get()
+#let icon-raw(name, invert: false) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
 
-  box(
-    width: s.text.body,
-    height: s.text.body,
-    scale(x: s.scale.icon, y: s.scale.icon)[#text(name, font: s.font.icon, fill: if invert { s.color.background } else {
-      s.color.text
-    })],
+  text(name, font: style.font.icon, fill: if invert {
+    theme.color.background
+  } else {
+    theme.color.text
+  })
+}
+
+#let icon(name, invert: false) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
+
+  block(
+    width: style.text.body,
+    height: style.text.body,
+    scale(x: style.scale.icon, y: style.scale.icon)[#icon-raw(name, invert: invert)],
   )
 }
 
 #let color-node(c) = context {
-  let s = current-style.get()
-
-  box(
-    width: s.unit.block * 0.5,
-    height: s.unit.block * 0.5,
-    fill: c,
-    radius: s.unit.radius * 0.75,
-    stroke: s.unit.stroke + s.color.text,
-  )
-}
-
-#let unit-block(size) = context {
-  let s = current-style.get()
+  let theme = current-theme.get()
+  let style = current-style.get()
 
   block(
-    width: size,
-    height: size,
-    stroke: s.color.text,
+    width: style.unit.block * 0.5,
+    height: style.unit.block * 0.5,
+    fill: c,
+    radius: style.unit.radius * 0.75,
+    stroke: style.unit.stroke + theme.color.text,
   )
 }
 
-#let inherit(sth) = sym.arrow.r.curve + " " + sth
+#let square(size) = context {
+  let theme = current-theme.get()
+  block(width: size, height: size, stroke: theme.color.text)
+}
+
+#let circle(size) = context {
+  let theme = current-theme.get()
+  block(width: size, height: size, stroke: theme.color.text, radius: size)
+}
+
+#let inspect(doc) = context {
+  let theme = current-theme.get()
+
+  if not inspect-mode.get() {
+    doc
+  } else {
+    block(
+      inset: 0.5pt,
+      stroke: (thickness: 1pt, paint: theme.color.inspect, dash: "dashed"),
+      doc,
+    )
+  }
+}
 
 #let container(
   width: auto,
   dash: "solid",
   doc,
 ) = {
-  let s = current-style.get()
+  let style = current-style.get()
+  let theme = current-theme.get()
 
   block(
     width: width,
-    inset: s.unit.spacing,
-    spacing: s.unit.spacing,
-    radius: s.unit.radius,
-    stroke: (thickness: s.unit.stroke, paint: if dash != "" { s.color.stroke }, dash: dash),
+    inset: style.unit.spacing,
+    spacing: style.unit.spacing,
+    radius: style.unit.radius,
+    stroke: (thickness: style.unit.stroke, paint: if dash != "" { theme.color.stroke }, dash: dash),
     doc,
   )
 }
 
-#let button(icon-name: "", name: "Button", focus: false, width: auto) = context {
-  let s = current-style.get()
+#let horizontal(..items) = context {
+  let style = current-style.get()
+  stack(dir: ltr, spacing: style.unit.spacing, ..items)
+}
 
-  let background = if focus { s.color.button } else { s.color.background }
-  let foreground = if focus { s.color.background } else { s.color.text }
+#let vertical(..items) = context {
+  let style = current-style.get()
+  stack(dir: ttb, spacing: style.unit.spacing, ..items)
+}
+
+#let color-table(header: "Color", color-dict) = context {
+  let style = current-style.get()
+
+  table(
+    columns: (
+      style.unit.block * 0.5 + style.unit.spacing,
+      1fr,
+      auto,
+      auto,
+      auto,
+    ),
+    align: left + horizon,
+    table.header(table.cell(colspan: 2)[#header], "#", "rgb", "oklch"),
+    ..for (key, c) in color-dict {
+      (
+        color-node(c),
+        key,
+        highlight(c.to-hex(), fill: none, stroke: c + style.unit.stroke),
+        to-rgb(c),
+        to-oklch(c),
+      )
+    },
+  )
+}
+
+#let stack-contained(width: auto, ..items) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
+
+  stack(
+    dir: ttb,
+    spacing: style.unit.spacing,
+    items.pos().map(element => container(width: 100%, align(center, element))).join(),
+  )
+}
+
+#let button(icon-name: "", name: "Button", focus: false, width: auto) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
+
+  let background = if focus { theme.color.button } else { theme.color.background }
+  let foreground = if focus { theme.color.background } else { theme.color.text }
   let has-icon = icon-name != ""
   let has-name = name != ""
 
-  block(
-    width: width,
-    radius: s.unit.radius,
+  inspect(block(
+    width: if has-icon and not has-name { style.unit.block } else { width },
+    height: style.unit.block,
+    radius: style.unit.radius,
     fill: background,
-    inset: s.unit.spacing,
+    inset: style.unit.spacing,
     align(center, stack(
       dir: ltr,
-      spacing: if has-icon and has-name { s.unit.spacing } else { 0pt },
-      if has-icon { align(horizon + center, icon(icon-name, invert: focus)) },
-      if has-name { align(horizon, text(name, fill: foreground, weight: s.weight.base + if focus { 100 })) },
+      spacing: if has-icon and has-name { style.unit.spacing } else { 0pt },
+      if has-icon { align(horizon, icon(icon-name, invert: focus)) },
+      if has-name {
+        align(horizon, text(name, fill: foreground, weight: style.weight.base + if focus { 100 }))
+      },
     )),
-  )
+  ))
 }
 
 #let toggle(on: false) = context {
-  let s = current-style.get()
+  let theme = current-theme.get()
+  let style = current-style.get()
 
-  let node_sz = s.unit.block * 0.3
-  let p = s.unit.block * 0.1
+  let node_sz = style.unit.block * 0.3
+  let p = style.unit.block * 0.1
   let w = node_sz * 2 + p * 2
   let h = node_sz + p * 2
 
-  block(
+  inspect(block(
     width: w,
     height: h,
-    fill: if on { s.color.toggle } else { s.color.surface },
-    radius: s.unit.radius * 0.75,
+    fill: if on { theme.color.toggle } else { theme.color.surface },
+    radius: style.unit.radius * 0.75,
     inset: p,
-    align(if on { right } else { left } + horizon, block(
+    align(if on { right } else { left } + horizon, inspect(block(
       width: node_sz,
       height: node_sz,
-      fill: if on { s.color.surface } else { s.color.text.transparentize(50%) },
-      radius: s.unit.radius * 0.5,
-    )),
-  )
+      fill: if on { theme.color.surface } else { theme.color.text.transparentize(50%) },
+      radius: style.unit.radius * 0.5,
+    ))),
+  ))
 }
 
 #let slider(value: 50%) = context {
-  let s = current-style.get()
+  let style = current-style.get()
+  let theme = current-theme.get()
 
-  let node_h = s.unit.block * 0.3
-  let p = s.unit.block * 0.1
+  let node_h = style.unit.block * 0.3
+  let p = style.unit.block * 0.1
 
-  block(
+  inspect(block(
     width: 100%,
     height: node_h + p * 2,
-    radius: s.unit.radius * 0.75,
-    fill: s.color.surface,
+    radius: style.unit.radius * 0.75,
+    fill: theme.color.surface,
     inset: p,
     align(left + horizon, block(
       width: value,
       height: node_h,
-      fill: s.color.slider,
-      radius: s.unit.radius * 0.5,
+      fill: theme.color.slider,
+      radius: style.unit.radius * 0.5,
     )),
-  )
+  ))
 }
 
-#let stack-contained(width: auto, components: array) = context {
-  let s = current-style.get()
+#let text-input(icon-name: "search", placeholder: "Search", focus: false, width: auto) = context {
+  let style = current-style.get()
+  let theme = current-theme.get()
 
-  stack(
-    dir: ttb,
-    spacing: s.unit.spacing,
-    components.map(element => container(width: 100%, element)).join(),
-  )
+  let text-color = if focus { theme.color.background } else { theme.color.subtext }
+
+  inspect(block(
+    width: width,
+    height: style.unit.block,
+    radius: style.unit.radius,
+    fill: if focus { theme.color.button } else { theme.color.surface },
+    inset: style.unit.block * 0.1,
+    grid(
+      columns: (style.unit.block * 0.8, 1fr),
+      align: (center + horizon, left),
+      block(
+        align(horizon + center, icon(icon-name, invert: focus)),
+      ),
+      inspect(block(
+        width: 100%,
+        height: 100%,
+        radius: style.unit.radius * 0.7,
+        inset: style.unit.block * 0.2,
+        align(horizon, text(placeholder, fill: text-color, weight: style.weight.base + if focus { 100 })),
+      )),
+    ),
+  ))
 }
-
-#let color-row(color-name, c) = (
-  color-node(c),
-  color-name,
-  c.to-hex(),
-  to-rgb(c),
-  to-oklch(c),
-)

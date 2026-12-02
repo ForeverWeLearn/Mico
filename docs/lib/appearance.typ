@@ -47,41 +47,82 @@
   subtext: PALETTE.mico.silver.mix((primary, 30%)),
   text: PALETTE.mico.white.mix((primary, 15%)),
   stroke: PALETTE.mico.black.mix((primary, 30%)),
-  inspect: PALETTE.mico.silver.mix((primary, 30%)),
-  table-header: primary,
-  button: primary,
-  slider: primary,
-  toggle: primary,
+  primary: primary,
 )
 
+#let keep-case(doc) = doc
+
 #let STYLE = (
-  modern: (
-    name: "Future",
+  unbound: (
+    name: "Unbound",
+    font: (
+      text: "Major Mono Display",
+      icon: "Material Symbols Outlined",
+    ),
+    icon: (
+      scale: 125%,
+      fill: 1,
+    ),
+    weight: (
+      base: 400,
+      bold: 400,
+    ),
+    text: (
+      heading: (
+        size: 40pt,
+        leading: 0.5em,
+        spacing: 1.5em,
+        case: lower,
+      ),
+      body: (
+        size: 20pt,
+        leading: 1.0em,
+        spacing: 3em,
+        case: lower,
+      ),
+    ),
+    unit: (
+      block: 64pt,
+      spacing: 32pt,
+      radius: 4pt,
+      radius-widget: 4pt,
+      stroke: 1pt,
+    ),
+  ),
+  less: (
+    name: "Less",
     font: (
       text: "JetBrains Mono",
-      icon: "Material Symbols Outlined",
+      icon: "Material Symbols Sharp",
+    ),
+    icon: (
+      scale: 150%,
+      fill: 0,
     ),
     weight: (
       base: 600,
       bold: 800,
     ),
     text: (
-      body: 14pt,
-      heading: 28pt,
+      heading: (
+        size: 28pt,
+        leading: 0.5em,
+        spacing: 2.5em,
+        case: keep-case,
+      ),
+      body: (
+        size: 14pt,
+        leading: 1.0em,
+        spacing: 2.5em,
+        case: keep-case,
+      ),
     ),
-    leading: (
-      body: 1.0em,
-      heading: 0.5em,
-    ),
-    paragraph-spacing-multiple: 2.5,
     unit: (
       block: 48pt,
       spacing: 24pt,
       radius: 0pt,
+      radius-widget: 0pt,
       stroke: 1.5pt,
-    ),
-    scale: (
-      icon: 150%,
     ),
   ),
   terminal: (
@@ -90,109 +131,124 @@
       text: "JetBrains Mono",
       icon: "Material Symbols Outlined",
     ),
+    icon: (
+      scale: 120%,
+      fill: 0,
+    ),
     weight: (
       base: 600,
       bold: 800,
     ),
     text: (
-      body: 14pt,
-      heading: 14pt,
+      heading: (
+        size: 14pt,
+        leading: 1.0em,
+        spacing: 3.0em,
+        case: upper,
+      ),
+      body: (
+        size: 14pt,
+        leading: 1.0em,
+        spacing: 3.0em,
+        case: lower,
+      ),
     ),
-    leading: (
-      body: 1.0em,
-      heading: 1.0em,
-    ),
-    paragraph-spacing-multiple: 3.0,
     unit: (
       block: 42pt,
-      spacing: 16pt,
+      spacing: 14pt,
       radius: 6pt,
-      stroke: 1.5pt,
-    ),
-    scale: (
-      icon: 120%,
+      radius-widget: 6pt,
+      stroke: 1pt,
     ),
   ),
-  mono: (
-    name: "Mini",
+  micro: (
+    name: "Micro",
     font: (
       text: "Space Mono",
       icon: "Material Symbols Outlined",
+    ),
+    icon: (
+      scale: 110%,
+      fill: 0,
     ),
     weight: (
       base: 700,
       bold: 700,
     ),
     text: (
-      body: 12pt,
-      heading: 18pt,
+      heading: (
+        size: 18pt,
+        leading: 0.6em,
+        spacing: 2.4em,
+        case: upper,
+      ),
+      body: (
+        size: 12pt,
+        leading: 1.0em,
+        spacing: 2.4em,
+        case: upper,
+      ),
     ),
-    leading: (
-      body: 1.0em,
-      heading: 0.6em,
-    ),
-    paragraph-spacing-multiple: 2.4,
     unit: (
       block: 32pt,
       spacing: 12pt,
       radius: 4pt,
+      radius-widget: 2pt,
       stroke: 2.0pt,
-    ),
-    scale: (
-      icon: 125%,
     ),
   ),
   material: (
-    name: "Material",
+    name: "Material You",
     font: (
-      text: "Space Mono",
-      icon: "Material Symbols Outlined",
+      text: "Google Sans Code",
+      icon: "Material Symbols Rounded",
+    ),
+    icon: (
+      scale: 125%,
+      fill: 0,
     ),
     weight: (
-      base: 600,
-      bold: 800,
+      base: 500,
+      bold: 700,
     ),
     text: (
-      body: 14pt,
-      heading: 20pt,
+      heading: (
+        size: 20pt,
+        leading: 0.5em,
+        spacing: 2.2em,
+        case: keep-case,
+      ),
+      body: (
+        size: 14pt,
+        leading: 1.0em,
+        spacing: 2.2em,
+        case: keep-case,
+      ),
     ),
-    leading: (
-      body: 1.0em,
-      heading: 0.5em,
-    ),
-    paragraph-spacing-multiple: 2.2,
     unit: (
       block: 40pt,
       spacing: 16pt,
-      radius: 20pt,
+      radius: 12pt,
+      radius-widget: 40pt,
       stroke: 1.5pt,
     ),
-    scale: (
-      icon: 120%,
-    ),
-  )
+  ),
 )
 
 #let THEME = (
-  mono: (
-    name: "Mono",
-    palette: PALETTE.mico,
+  uncolor: (
+    name: "Uncolor",
     color: (
       background: PALETTE.mico.black,
       surface: PALETTE.mico.obsidian,
       subtext: PALETTE.mico.silver,
       text: PALETTE.mico.white,
       stroke: PALETTE.mico.carbon,
-      inspect: PALETTE.mico.silver,
-      table-header: PALETTE.mico.white,
-      button: PALETTE.mico.white,
-      slider: PALETTE.mico.white,
-      toggle: PALETTE.mico.white,
+      primary: PALETTE.mico.white,
     ),
   ),
-  violet: (
+  iris: (
     name: "Iris",
-    palette: PALETTE.mico,
     color: (
       background: black,
       ..mico-colors(primary: PALETTE.mico.violet),
@@ -200,41 +256,40 @@
   ),
   catppuccin-mocha: (
     name: "Catppuccin Mocha",
-    palette: PALETTE.catppuccin-mocha,
     color: (
       background: PALETTE.catppuccin-mocha.black,
       surface: PALETTE.catppuccin-mocha.obsidian,
       subtext: PALETTE.catppuccin-mocha.silver,
       text: PALETTE.catppuccin-mocha.white,
       stroke: PALETTE.catppuccin-mocha.obsidian,
-      inspect: PALETTE.catppuccin-mocha.carbon,
-      table-header: PALETTE.catppuccin-mocha.purple,
-      button: PALETTE.catppuccin-mocha.purple,
-      slider: PALETTE.catppuccin-mocha.purple,
-      toggle: PALETTE.catppuccin-mocha.purple,
+      primary: PALETTE.catppuccin-mocha.purple,
     ),
   ),
 )
 
 #let APPEARANCE = (
-  mico: (
-    style: STYLE.modern,
-    theme: THEME.mono,
+  unnamed: (
+    style: STYLE.micro,
+    theme: THEME.iris,
   ),
-  violet: (
-    style: STYLE.mono,
-    theme: THEME.violet,
-  ),
-  catppuccin-mocha: (
-    style: STYLE.terminal,
-    theme: THEME.catppuccin-mocha,
-  ),
-  catppuccin-material: (
+  material-cat: (
     style: STYLE.material,
     theme: THEME.catppuccin-mocha,
   ),
+  cat-term: (
+    style: STYLE.terminal,
+    theme: THEME.catppuccin-mocha,
+  ),
+  function: (
+    style: STYLE.less,
+    theme: THEME.uncolor,
+  ),
+  unruled: (
+    style: STYLE.unbound,
+    theme: THEME.uncolor,
+  ),
 )
 
-#let current-style = state("style", STYLE.terminal)
-#let current-theme = state("theme", THEME.mono)
-#let inspect-mode = state("inspecting", false)
+#let current-style = state("style", STYLE.less)
+#let current-theme = state("theme", THEME.uncolor)
+#let design-mode = state("inspecting", false)

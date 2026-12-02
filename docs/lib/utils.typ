@@ -1,5 +1,6 @@
 #import "consts.typ": PX
 
+
 #let ljust(s, width, fill: " ") = {
   let pad = calc.max(0, width - s.clusters().len())
   s + fill * pad
@@ -24,11 +25,11 @@
 #let to-oklch(c) = {
   let (l, chroma, h, alpha) = oklch(c).components()
   (
-    highlight(ljust(str(calc.round(l / 100%, digits: 3)), 5), fill: luma(l * 0.7))
+    ljust(str(calc.round(l / 100%, digits: 3)), 5)
       + " "
-      + highlight(ljust(str(calc.round(chroma, digits: 3)), 5), fill: luma(chroma / 4 * 1000%))
+      + ljust(str(calc.round(chroma, digits: 3)), 5)
       + " "
-      + highlight(ljust(str(calc.round(h / 1deg, digits: 3)), 7), fill: oklch(65%, 0.12, h))
+      + ljust(str(calc.round(h / 1deg, digits: 3)), 7)
   )
 }
 

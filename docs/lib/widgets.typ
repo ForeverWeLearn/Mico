@@ -1,4 +1,4 @@
-#import "appearance.typ": STYLE, current-style, current-theme, inspect-mode
+#import "appearance.typ": STYLE, current-style, current-theme, design-mode
 #import "consts.typ": PX
 #import "utils.typ": *
 
@@ -7,10 +7,9 @@
   let style = current-style.get()
   let theme = current-theme.get()
 
-  set text(size: style.text.heading, weight: style.weight.bold)
-  set par(leading: style.leading.heading, spacing: style.leading.heading * 2)
-  set underline(offset: style.text.heading * 0.25, stroke: style.unit.stroke * 2 + theme.color.text)
-  doc
+  set text(size: style.text.heading.size, weight: style.weight.bold)
+  set underline(offset: style.text.heading.size * 0.25, stroke: style.unit.stroke * 2 + theme.color.text)
+  (style.text.heading.case)(doc)
 }
 
 #let subtext(doc) = context {
@@ -23,7 +22,7 @@
   let style = current-style.get()
   let theme = current-theme.get()
 
-  text(name, font: style.font.icon, fill: if invert {
+  text(name, font: style.font.icon, variations: (FILL: style.icon.fill), fill: if invert {
     theme.color.background
   } else {
     theme.color.text
@@ -35,9 +34,9 @@
   let theme = current-theme.get()
 
   block(
-    width: style.text.body,
-    height: style.text.body,
-    scale(x: style.scale.icon, y: style.scale.icon)[#icon-raw(name, invert: invert)],
+    width: style.text.body.size,
+    height: style.text.body.size,
+    scale(x: style.icon.scale, y: style.icon.scale)[#icon-raw(name, invert: invert)],
   )
 }
 
@@ -56,23 +55,40 @@
 
 #let square(size) = context {
   let theme = current-theme.get()
-  block(width: size, height: size, stroke: theme.color.text)
+  block(width: size, height: size, stroke: theme.color.primary)
 }
 
 #let circle(size) = context {
   let theme = current-theme.get()
-  block(width: size, height: size, stroke: theme.color.text, radius: size)
+  block(width: size, height: size, stroke: theme.color.primary, radius: size)
+}
+#let spacing(value) = context {
+  let theme = current-theme.get()
+  block(width: value, height: value, stroke: (
+    left: theme.color.primary + 1pt,
+    right: theme.color.primary + 1pt,
+  ))
+}
+
+#let corner-radius(size) = context {
+  let theme = current-theme.get()
+  block(
+    width: size * 2,
+    height: size * 2,
+    stroke: (left: theme.color.primary, top: theme.color.primary),
+    radius: (top-left: size),
+  )
 }
 
 #let inspect(doc) = context {
   let theme = current-theme.get()
 
-  if not inspect-mode.get() {
+  if not design-mode.get() {
     doc
   } else {
     block(
       inset: 0.5pt,
-      stroke: (thickness: 1pt, paint: theme.color.inspect, dash: "dashed"),
+      stroke: (thickness: 1pt, paint: theme.color.primary.transparentize(50%), dash: "dashed"),
       doc,
     )
   }
@@ -80,7 +96,6 @@
 
 #let container(
   width: auto,
-  dash: "solid",
   doc,
 ) = {
   let style = current-style.get()
@@ -91,7 +106,7 @@
     inset: style.unit.spacing,
     spacing: style.unit.spacing,
     radius: style.unit.radius,
-    stroke: (thickness: style.unit.stroke, paint: if dash != "" { theme.color.stroke }, dash: dash),
+    stroke: (thickness: style.unit.stroke, paint: theme.color.stroke),
     doc,
   )
 }
@@ -118,14 +133,14 @@
       auto,
     ),
     align: left + horizon,
-    table.header(table.cell(colspan: 2)[#header], "#", "rgb", "oklch"),
+    table.header(table.cell(colspan: 2)[#header], "hex", "rgb", "oklch"),
     ..for (key, c) in color-dict {
       (
         color-node(c),
         key,
         highlight(c.to-hex(), fill: none, stroke: c + style.unit.stroke),
-        to-rgb(c),
-        to-oklch(c),
+        highlight(to-rgb(c), fill: none, stroke: c + style.unit.stroke),
+        highlight(to-oklch(c), fill: none, stroke: c + style.unit.stroke),
       )
     },
   )
@@ -146,23 +161,23 @@
   let style = current-style.get()
   let theme = current-theme.get()
 
-  let background = if focus { theme.color.button } else { theme.color.background }
-  let foreground = if focus { theme.color.background } else { theme.color.text }
   let has-icon = icon-name != ""
   let has-name = name != ""
 
   inspect(block(
     width: if has-icon and not has-name { style.unit.block } else { width },
     height: style.unit.block,
-    radius: style.unit.radius,
-    fill: background,
+    radius: style.unit.radius-widget,
+    fill: if focus { theme.color.primary } else { theme.color.background },
     inset: style.unit.spacing,
     align(center, stack(
       dir: ltr,
-      spacing: if has-icon and has-name { style.unit.spacing } else { 0pt },
-      if has-icon { align(horizon, icon(icon-name, invert: focus)) },
+      if has-icon { block(width: style.unit.block, align(horizon, icon(icon-name, invert: focus))) },
       if has-name {
-        align(horizon, text(name, fill: foreground, weight: style.weight.base + if focus { 100 }))
+        align(horizon, (style.text.body.case)(text(
+          name,
+          fill: if focus { theme.color.background } else { theme.color.text },
+        )))
       },
     )),
   ))
@@ -180,14 +195,14 @@
   inspect(block(
     width: w,
     height: h,
-    fill: if on { theme.color.toggle } else { theme.color.surface },
-    radius: style.unit.radius * 0.75,
+    fill: if on { theme.color.primary } else { theme.color.surface },
+    radius: style.unit.radius-widget * 0.75,
     inset: p,
     align(if on { right } else { left } + horizon, inspect(block(
       width: node_sz,
       height: node_sz,
       fill: if on { theme.color.surface } else { theme.color.text.transparentize(50%) },
-      radius: style.unit.radius * 0.5,
+      radius: style.unit.radius-widget * 0.5,
     ))),
   ))
 }
@@ -202,14 +217,14 @@
   inspect(block(
     width: 100%,
     height: node_h + p * 2,
-    radius: style.unit.radius * 0.75,
+    radius: style.unit.radius-widget * 0.75,
     fill: theme.color.surface,
     inset: p,
     align(left + horizon, block(
       width: value,
       height: node_h,
-      fill: theme.color.slider,
-      radius: style.unit.radius * 0.5,
+      fill: theme.color.primary,
+      radius: style.unit.radius-widget * 0.5,
     )),
   ))
 }
@@ -223,21 +238,20 @@
   inspect(block(
     width: width,
     height: style.unit.block,
-    radius: style.unit.radius,
-    fill: if focus { theme.color.button } else { theme.color.surface },
-    inset: style.unit.block * 0.1,
+    radius: style.unit.radius-widget,
+    fill: if focus { theme.color.primary } else { theme.color.surface },
     grid(
-      columns: (style.unit.block * 0.8, 1fr),
+      columns: (style.unit.block, 1fr),
       align: (center + horizon, left),
-      block(
-        align(horizon + center, icon(icon-name, invert: focus)),
-      ),
+      block(align(horizon + center, icon(icon-name, invert: focus))),
       inspect(block(
         width: 100%,
         height: 100%,
-        radius: style.unit.radius * 0.7,
-        inset: style.unit.block * 0.2,
-        align(horizon, text(placeholder, fill: text-color, weight: style.weight.base + if focus { 100 })),
+        radius: style.unit.radius-widget * 0.7,
+        align(horizon, (style.text.body.case)(text(
+          placeholder,
+          fill: text-color,
+        ))),
       )),
     ),
   ))
